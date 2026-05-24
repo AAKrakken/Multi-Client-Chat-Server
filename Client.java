@@ -1,9 +1,8 @@
 package MultiClientChatServer;
 
-import jdk.internal.util.xml.impl.Input;
-
 import java.io.*;
 import java.net.Socket;
+import java.util.Scanner;
 
 public class Client {
     private static final String remoteHost = "localhost";
@@ -16,15 +15,23 @@ public class Client {
                     new InputStreamReader(clientSocket.getInputStream()));
 
             PrintWriter writer = new PrintWriter(
-                    new OutputStreamWriter(clientSocket.getOutputStream()));
+                    new OutputStreamWriter(clientSocket.getOutputStream()), true);
 
-            String msg = reader.readLine();
-            System.out.println("Server sent:- " + msg);
+            Scanner scan = new Scanner(System.in);
 
-            writer.println("Hello from Client");
+            while(true) {
+                System.out.println("Enter message to send to server:> ");
+                String msg = scan.nextLine();
+
+                writer.println(msg);
+
+                System.out.println("\t\tWaiting for Server to send message...");
+                String serverMsg = reader.readLine();
+                System.out.println("\t\tServer responded:- " + serverMsg);
+            }
 
         } catch(IOException e) {
-            System.out.println(e.getMessage());
+            System.out.println("IOException:- " + e.getMessage());
         }
     }
 }
