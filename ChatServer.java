@@ -22,19 +22,38 @@ public class ChatServer {
 
             Scanner scan = new Scanner(System.in);
 
-            while(true) {
-                System.out.println("\t\t\tWaiting for Client to send message...");
-                String clientMsg = reader.readLine();
-                System.out.println("\t\t\tClient sent:- " + clientMsg);
+            /*
+                Full Duplex Communication using separate Read/Write Threads
+             */
 
-                System.out.println("Enter message to send to Client:>");
-                String msg = scan.nextLine();
-                writer.println(msg);
-            }
+            Thread readThread = new Thread(() -> {
+                try {
+                    while(true) {
+                        String msg = reader.readLine();
+                        System.out.println("\t\t\t\t"+ msg);
+                    }
+                } catch(IOException e) {
+                    System.out.println("Server Read Exception:- " + e.getMessage());
+                }
+            });
 
+            Thread writeThread = new Thread(() -> {
+                while(true) {
+                    String inp = scan.nextLine();
+                    writer.println(inp);
+                }
+            });
+
+            readThread.start();
+            writeThread.start();
+
+            readThread.join();
+            writeThread.join();
             // socket.close();
         } catch(IOException e) {
             System.out.println("IOException:- " + e.getMessage());
+        } catch(InterruptedException e) {
+            System.out.println("Thread Interrupted Exception:- " + e.getMessage());
         }
     }
 }

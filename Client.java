@@ -19,19 +19,34 @@ public class Client {
 
             Scanner scan = new Scanner(System.in);
 
-            while(true) {
-                System.out.println("Enter message to send to server:> ");
-                String msg = scan.nextLine();
+            Thread readThread = new Thread(() -> {
+                while(true) {
+                    try {
+                        String msg = reader.readLine(); // Blocking
+                        System.out.println("\t\t\t\t" + msg);
+                    } catch (IOException e) {
+                        System.out.println("Client Reading Exception:- " + e.getMessage());
+                    }
+                }
+            });
 
-                writer.println(msg);
+            Thread writeThread = new Thread(() -> {
+                while(true) {
+                    String msg = scan.nextLine(); // Blocking
+                    writer.println(msg);
+                }
+            });
 
-                System.out.println("\t\tWaiting for Server to send message...");
-                String serverMsg = reader.readLine();
-                System.out.println("\t\tServer responded:- " + serverMsg);
-            }
+            readThread.start();
+            writeThread.start();
+
+            readThread.join();
+            writeThread.join();
 
         } catch(IOException e) {
             System.out.println("IOException:- " + e.getMessage());
+        } catch(InterruptedException e) {
+            System.out.println("Thread Interrupted:- " + e.getMessage());
         }
     }
 }
